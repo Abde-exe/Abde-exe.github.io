@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abdessamad Bourhaleb — Android & KMP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@500;600&family=Noto+Naskh+Arabic:wght@700&display=swap">
+<style>
+/*
+VOICE: a poster per project: loud numbers, plain words, no chrome.
+IDEA: the site is a run of chapters, each one painted in its app's own colour, like opening the app full screen.
+PICTURE: the phone in the hero, then full-bleed colour fields with giant numerals and the real screens.
+COLOUR and TYPE: black; Intermarché red, Picker safety amber, Darija Majorelle blue. Archivo from condensed to expanded, mono for code names.
+LAYOUT: hero, about, typographic index, employee chapters (Intermarché, Picker), owner chapter (Darija), skills, contact.
+*/
+:root{color-scheme:dark;--bk:#050506;--fg:#f3f1ec;--mu:#9a9890;--rule:rgba(255,255,255,.14);
+--itm:#c8261d;--pick:#f2a91c;--dar:#2a41cf}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px;overflow-x:clip}
+body{margin:0;background:var(--bk);color:var(--fg);font:400 17px/1.6 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+a{color:inherit}
+h1,h2,h3,h4{margin:0;line-height:.95;text-wrap:balance;font-weight:800}
+p{margin:0}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(20px,5vw)}
+@media(min-width:1320px){.wrap{padding-inline:0}}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+.wide{font-variation-settings:"wdth" 125}
+.cond{font-variation-settings:"wdth" 70}
+
+/* top */
+.top{position:absolute;inset:0 0 auto;z-index:30;color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;padding-block:18px}
+.top b{margin-inline-end:auto;font-weight:800;letter-spacing:-.01em}
+.top a{text-decoration:none;font-size:14px}
+.top a:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* hero */
+.hero{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;padding-block:96px 56px}
+.hero h1{font-size:clamp(54px,8.6vw,128px);letter-spacing:-.03em;line-height:.86;font-variation-settings:"wdth" 125;text-transform:uppercase}
+.hero h1 em{font-style:normal;display:block;font-variation-settings:"wdth" 125;font-weight:900;background:linear-gradient(90deg,#ff4a3d,#f2a91c 50%,#7d8bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin-top:30px;font-size:clamp(18px,1.6vw,21px);max-width:46ch;color:#d4d1c9}
+.lede b{color:var(--fg);font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:30px;align-items:baseline}
+.big{font-size:20px;font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.big:hover{text-decoration-thickness:6px}
+.rtw{font-size:14px;color:var(--mu)}
+
+/* phone */
+.phone{width:min(320px,84vw);aspect-ratio:9/19;margin-inline:auto;border-radius:46px;background:#000;padding:11px;box-shadow:0 0 0 1px #24242a,0 50px 120px -40px rgba(242,169,28,.25),0 30px 140px -40px rgba(42,65,207,.5);position:relative;rotate:3deg}
+@media(prefers-reduced-motion:no-preference){.phone{transition:rotate .5s}.phone:hover{rotate:0deg}}
+.screen{position:relative;height:100%;border-radius:36px;overflow:hidden;background:#0c0c0f}
+.island{position:absolute;top:10px;left:50%;width:86px;height:23px;margin-left:-43px;border-radius:12px;background:#000;z-index:3}
+.home{padding:52px 18px 18px}
+.clock{font-size:52px;font-weight:300;letter-spacing:-.03em;line-height:1;font-variation-settings:"wdth" 70}
+.date{font-size:13px;color:var(--mu);margin:6px 0 26px}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px}
+.app{display:grid;justify-items:center;gap:7px;background:none;border:0;color:var(--fg);font:inherit;font-size:12px;cursor:pointer;padding:0}
+.ico{width:58px;height:58px;border-radius:15px;display:grid;place-items:center;color:#fff;font-weight:800}
+.ico svg{width:28px;height:28px}
+.app:hover .ico{transform:scale(1.06)}
+.dock{position:absolute;left:12px;right:12px;bottom:12px;border-radius:26px;background:rgba(255,255,255,.07);padding:12px;display:flex;justify-content:space-around}
+.dock .ico{width:50px;height:50px;border-radius:14px;text-decoration:none}
+.appview{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;color:#fff;animation:open .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes open{from{clip-path:circle(8% at 50% 40%)}to{clip-path:circle(150% at 50% 40%)}}
+@media(prefers-reduced-motion:reduce){.appview{animation:none}html{scroll-behavior:auto}.blink{animation:none!important}}
+.appview .in{padding:48px 18px 18px}
+.back{background:none;border:0;color:inherit;opacity:.8;font:inherit;font-size:13px;cursor:pointer;padding:6px 0}
+.appview h4{font-size:40px;letter-spacing:-.02em;font-variation-settings:"wdth" 70;margin:6px 0 4px}
+.appview .role{font-size:13px;opacity:.85;margin-bottom:16px}
+.appview .st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin-bottom:16px}
+.appview .st b{display:block;font-size:30px;line-height:1;font-variation-settings:"wdth" 70;font-weight:900}
+.appview .st span{font-size:11.5px;opacity:.85}
+.appview img{border-radius:12px;margin-bottom:14px}
+.appview a{display:block;font-weight:700;text-decoration:underline;text-underline-offset:5px;margin-top:6px}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,6vw,90px);padding-block:clamp(70px,10vw,130px);border-top:1px solid var(--rule)}
+.about h2{font-size:clamp(34px,4.4vw,56px);letter-spacing:-.025em;font-variation-settings:"wdth" 70;line-height:1}
+.about p{color:#d4d1c9;max-width:56ch;margin-top:18px}
+dl.st2{margin:0;display:grid}
+dl.st2 div{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--rule)}
+dl.st2 dt{font-weight:700}
+dl.st2 dd{margin:0;color:#d4d1c9}
+
+/* index */
+.index{padding-bottom:clamp(70px,10vw,130px)}
+.index h2{font-size:15px;font-weight:600;color:var(--mu);margin-bottom:10px;letter-spacing:0}
+.ix{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 30px;padding:18px 0;border-top:1px solid var(--rule);text-decoration:none}
+.ix:last-child{border-bottom:1px solid var(--rule)}
+.ix .nm{font-size:clamp(40px,8vw,112px);overflow-wrap:anywhere;line-height:.9;letter-spacing:-.03em;font-variation-settings:"wdth" 125;font-weight:900;transition:color .2s}
+.ix .meta{text-align:right;font-size:15px;color:var(--mu);line-height:1.4}
+.ix .meta b{display:block;color:var(--fg);font-size:17px}
+.ix:hover .nm,.ix:focus-visible .nm{color:var(--c)}
+
+/* chapter openers */
+.opener{padding-block:clamp(60px,9vw,120px) clamp(36px,5vw,60px)}
+.opener .k{font-size:15px;color:var(--mu)}
+.opener h2{font-size:clamp(40px,6.4vw,92px);letter-spacing:-.03em;font-variation-settings:"wdth" 70;line-height:.92;margin-top:12px;max-width:16ch}
+.opener p{margin-top:22px;max-width:60ch;color:#d4d1c9}
+.years{display:flex;gap:40px;margin-top:28px;flex-wrap:wrap}
+.years div{font-size:15px;color:var(--mu)}
+.years b{display:block;font-size:22px;font-variation-settings:"wdth" 125}
+
+/* colour chapters */
+.ch{--ink:#fff;--soft:rgba(255,255,255,.78);--fill:rgba(255,255,255,.12);--fill2:rgba(255,255,255,.22);--line:rgba(255,255,255,.28);
+background:var(--c);color:var(--ink);padding-block:clamp(56px,8vw,110px);position:relative;overflow:hidden}
+.ch.itm{--c:var(--itm)}
+.ch.pick{--c:var(--pick);--ink:#111;--soft:rgba(0,0,0,.72);--fill:rgba(0,0,0,.08);--fill2:rgba(0,0,0,.16);--line:rgba(0,0,0,.3)}
+.ch.dar{--c:var(--dar)}
+.ch .wrap{position:relative;z-index:1;display:grid;gap:clamp(36px,5vw,64px)}
+.chead{display:grid;gap:22px}
+.chead .role{font-size:16px;color:var(--soft);margin-bottom:14px}
+.chead h3{font-size:clamp(56px,11vw,168px);overflow-wrap:anywhere;letter-spacing:-.045em;line-height:.8;font-variation-settings:"wdth" 125;font-weight:900}
+.chead .tag{font-size:clamp(17px,1.5vw,20px);color:var(--soft);max-width:44ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px 36px}
+.fig b{display:block;font-size:clamp(64px,8.6vw,124px);line-height:.85;letter-spacing:-.04em;font-variation-settings:"wdth" 62;font-weight:900;white-space:nowrap}
+.fig span{display:block;margin-top:10px;font-size:15px;color:var(--soft);max-width:22ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(30px,5vw,70px);align-items:start}
+.blk{display:grid;gap:14px}
+.blk h4{font-size:22px;font-variation-settings:"wdth" 125;letter-spacing:-.01em}
+ol.wins{margin:0;padding:0;list-style:none;display:grid}
+ol.wins li{padding:13px 0;border-top:1px solid var(--line);color:var(--soft)}
+ol.wins b{color:var(--ink);font-weight:700}
+ol.wins a{color:var(--ink);font-weight:700}
+
+/* diagrams: fills, no outlines */
+.dg{display:grid;gap:6px;font-size:13px}
+.dg .row{display:grid;gap:6px}.split{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nd{background:var(--fill);padding:10px 12px;display:grid;gap:2px}
+.nd .n{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;font-weight:600;overflow-wrap:anywhere}
+.nd .d{color:var(--soft);font-size:12.5px;line-height:1.35}
+.nd.on{background:var(--ink);color:var(--c)}
+.nd.on .d{color:var(--c);opacity:.8}
+.nd.old{background:repeating-linear-gradient(135deg,var(--fill) 0 6px,transparent 6px 10px)}
+.ar{text-align:center;color:var(--soft);font-size:12px;line-height:1.4}
+.cap{color:var(--soft);font-size:13px}
+
+dl.stk{margin:0;display:grid}
+dl.stk div{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+dl.stk dt{font-weight:700}
+dl.stk dd{margin:0;color:var(--soft);font-size:15.5px}
+
+/* winning challenges, inside the red chapter */
+.wc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(30px,5vw,70px);align-items:center;background:#1a0605;color:#fff;margin-inline:calc(-1 * max(20px,5vw));padding:clamp(30px,5vw,64px) max(20px,5vw)}
+@media(min-width:1320px){.wc{margin-inline:0;padding-inline:56px}}
+.wc .ttl{font-size:clamp(40px,5.4vw,76px);letter-spacing:-.03em;font-variation-settings:"wdth" 70;line-height:.9}
+.wc .lead{color:rgba(255,255,255,.75);margin-top:16px;max-width:48ch}
+.wc .figs{margin-top:30px;display:flex;flex-wrap:wrap;gap:18px 34px}
+.wc .fig b{font-size:clamp(44px,4.4vw,64px);color:#ff6a5c}
+.wc .fig span{color:rgba(255,255,255,.7)}
+.wc ol.wins{margin-top:26px}
+.wc ol.wins li{border-color:rgba(255,255,255,.16);color:rgba(255,255,255,.75)}
+.wc ol.wins b{color:#fff}
+.pair{position:relative;height:clamp(440px,52vw,640px)}
+.pair img{position:absolute;width:56%;border-radius:26px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);border:6px solid #000}
+.pair img:first-child{left:0;top:0;rotate:-5deg}
+.pair img:last-child{right:0;bottom:0;rotate:4deg}
+.pair figcaption{position:absolute;left:0;bottom:0;font-size:13px;color:rgba(255,255,255,.6);max-width:40%}
+
+/* picker art */
+.flash{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;align-items:center;gap:16px;padding:22px;background:var(--fill)}
+.dev{width:72px;height:122px;border-radius:12px;background:#1b1b1b;padding:7px;display:flex;flex-direction:column;gap:6px}
+.dev i{flex:1;border-radius:4px;background:#e9e6dc}.dev u{height:12px;border-radius:3px;background:var(--pick)}
+.wire{height:2px;background:repeating-linear-gradient(90deg,#111 0 7px,transparent 7px 13px)}
+.shelf{display:grid;grid-template-columns:repeat(3,40px);gap:7px;padding:10px;background:#111}
+.shelf i{height:24px;background:#2b2b2b}
+.blink{background:#ff3b30!important;animation:bl 1s steps(2,jump-none) infinite}
+@keyframes bl{50%{opacity:.2}}
+
+/* darija art */
+.letter{position:absolute;right:-4vw;top:-6vw;font-family:"Noto Naskh Arabic",serif;font-size:clamp(380px,48vw,720px);line-height:1;color:rgba(255,255,255,.07);pointer-events:none;user-select:none}
+.zellige{position:absolute;inset:auto 0 0 0;height:120px;opacity:.16;pointer-events:none}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.shot{flex:0 0 200px;margin:0;scroll-snap-align:start;display:grid;gap:8px}
+.shot img{aspect-ratio:9/19.5;object-fit:cover;border-radius:24px;border:6px solid #000}
+.shot figcaption{font-size:13px;color:var(--soft)}
+
+.dsp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(30px,5vw,70px);align-items:center}
+.dpair img{border:0;border-radius:0;box-shadow:0 30px 80px -24px rgba(0,0,10,.6)}
+@media(max-width:900px){.dsp{grid-template-columns:minmax(0,1fr)}}
+
+/* skills */
+.skills{padding-block:clamp(70px,10vw,130px)}
+.skills h2{font-size:clamp(40px,6vw,84px);letter-spacing:-.03em;font-variation-settings:"wdth" 70}
+.mx{overflow-x:auto;margin-top:34px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:16px}
+th,td{padding:12px 0;border-top:1px solid var(--rule);text-align:left}
+thead th{border-top:0;font-size:15px;font-weight:800;font-variation-settings:"wdth" 125;padding-bottom:16px}
+.c{text-align:center;width:8.5rem}
+td.c i{display:inline-block;width:14px;height:14px;border-radius:50%}
+td.c.no i{width:14px;height:2px;border-radius:0;background:var(--rule)}
+
+/* contact */
+.contact{background:var(--fg);color:var(--bk);padding-block:clamp(70px,10vw,140px)}
+.contact .k{font-size:15px;color:#5d5b55}
+.contact .mail{display:block;margin-top:16px;font-size:clamp(28px,5.6vw,80px);font-weight:900;letter-spacing:-.035em;line-height:1;font-variation-settings:"wdth" 70;text-decoration:none;overflow-wrap:anywhere}
+.contact .mail:hover{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:10px}
+.contact p{margin-top:22px;max-width:56ch;color:#3a3935}
+.contact .links .big{color:var(--bk)}
+.fine{font-size:13px;color:#77746d;margin-top:60px}
+
+@media(max-width:900px){.hero,.about,.cols,.wc,.chead{grid-template-columns:minmax(0,1fr)}.phone{rotate:0deg}.pair{height:clamp(420px,110vw,620px)}}
+@media(max-width:560px){.three{grid-template-columns:minmax(0,1fr)}dl.stk div,dl.st2 div{grid-template-columns:minmax(0,1fr);gap:2px}.ix{grid-template-columns:minmax(0,1fr)}.ix .meta{text-align:left}.wc .figs{grid-template-columns:minmax(0,1fr)}.shelf{grid-template-columns:repeat(3,26px)}.top .wrap{gap:4px 16px}.top a.opt{display:none}}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <b>A. Bourhaleb</b>
+  <a href="#work">Work</a><a class="opt" href="#intermarche">Intermarché</a><a class="opt" href="#picker">Picker</a><a class="opt" href="#darija">Darija</a><a href="#contact">Contact</a>
+</div></nav>
+
+<div class="wrap">
+<header class="hero">
+  <div>
+    <h1>Android<em>& KMP</em>Engineer</h1>
+    <p class="lede">Four years shipping Android at Intermarché, an app with <b>~10M installs on Google Play</b>, where I own the loyalty scope on Android and iOS. On my own, I built and run <b>Darija</b>, a language app with 30k+ signups.</p>
+    <div class="links">
+      <a class="big" href="#work">See the work</a>
+      <a class="big" href="#contact">Get in touch</a>
+    </div>
+  </div>
+
+  <div>
+    <div class="phone">
+      <div class="screen">
+        <div class="island"></div>
+        <div class="home" id="home">
+          <div class="clock" id="clock">09:41</div>
+          <div class="date" id="date">Portfolio</div>
+          <div class="apps">
+            <button class="app" data-app="itm" aria-label="Open Intermarché"><span class="ico" style="background:var(--itm)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg></span>Intermarché</button>
+            <button class="app" data-app="pick" aria-label="Open Picker"><span class="ico" style="background:var(--pick)"><svg viewBox="0 0 24 24" fill="#111"><rect x="3" y="5" width="2" height="14"/><rect x="7" y="5" width="1" height="14"/><rect x="10" y="5" width="3" height="14"/><rect x="15" y="5" width="1" height="14"/><rect x="18" y="5" width="3" height="14"/></svg></span>Picker</button>
+            <button class="app" data-app="dar" aria-label="Open Darija"><span class="ico" style="background:var(--dar);font-family:'Noto Naskh Arabic',serif;font-size:32px;line-height:1;padding-bottom:6px">د</span>Darija</button>
+            <button class="app" data-go="#about" aria-label="Go to About"><span class="ico" style="background:#2a2a30"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>About</button>
+            <button class="app" data-go="#skills" aria-label="Go to Skills"><span class="ico" style="background:#3b3b44"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></span>Skills</button>
+            <button class="app" data-go="#contact" aria-label="Go to Contact"><span class="ico" style="background:var(--fg)"><svg viewBox="0 0 24 24" fill="none" stroke="#050506" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>Contact</button>
+          </div>
+          <div class="dock">
+            <a class="ico" style="background:#0a66c2;font-size:21px" href="https://linkedin.com/in/abdessamad-bourhaleb" aria-label="LinkedIn">in</a>
+            <a class="ico" style="background:#26262c" href="mailto:abdessamad.bourhaleb@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
+          </div>
+        </div>
+        <div class="appview" id="appview" hidden></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="about" id="about">
+  <div>
+    <h2>From apprentice on a store scanner app to owning a scope used by millions.</h2>
+    <p>Two years as an apprentice on Picker, the app store staff use to prepare online orders. Then two and a half years on the Intermarché app, where I was trusted early with a scope of my own: loyalty and the customer account, on Android and iOS, as the only developer on it.</p>
+    <p>On the side, I built Darija from an idea to an app with 30k+ signups, and rebuilt it in Kotlin Multiplatform.</p>
+  </div>
+  <dl class="st2">
+    <div><dt>Android</dt><dd>Kotlin, Jetpack Compose, XML Views, Coroutines & Flow, RxJava 2</dd></div>
+    <div><dt>Multiplatform</dt><dd>Kotlin Multiplatform, Compose Multiplatform, Ktor, Room KMP, Koin</dd></div>
+    <div><dt>Architecture</dt><dd>Clean Architecture, MVVM, multi-module, offline-first</dd></div>
+    <div><dt>Delivery</dt><dd>JUnit, MockK, Espresso, Detekt, GitLab CI, Fastlane, Firebase</dd></div>
+  </dl>
+</section>
+
+<section class="index" id="work">
+  <h2>Work</h2>
+  <a class="ix" href="#intermarche" style="--c:#ff4a3d"><span class="nm">Intermarché</span><span class="meta"><b>Android Developer</b>Employee · 2.5 years</span></a>
+  <a class="ix" href="#picker" style="--c:var(--pick)"><span class="nm">Picker</span><span class="meta"><b>Android Developer, apprentice</b>Employee · 2 years</span></a>
+  <a class="ix" href="#darija" style="--c:#7d8bff"><span class="nm">Darija</span><span class="meta"><b>Founder & sole developer</b>Owner · 2023 – now</span></a>
+</section>
+
+<div class="opener">
+  <div class="k">Part one · as an employee</div>
+  <h2>Android developer at Groupement Les Mousquetaires</h2>
+  <p>The IT department behind Intermarché. Apprentice first, then a scope of my own. Employer code is private, so the architecture below comes from my own work on it, without internal details.</p>
+  <div class="years"><div><b>2 years</b>Picker, as an apprentice</div><div><b>2.5 years</b>Intermarché app</div><div><b>Now</b>Sole owner of loyalty, Android & iOS</div></div>
+</div>
+</div>
+
+<!-- ============ INTERMARCHE ============ -->
+<section class="ch itm" id="intermarche"><div class="wrap">
+  <div class="chead">
+    <div>
+      <div class="role">Android Developer · 2.5 years · loyalty scope owner on Android and iOS</div>
+      <h3>Intermarché</h3>
+    </div>
+    <p class="tag">The shopping app of a major French grocery retailer, moving from two native codebases to shared Kotlin. Shared modules replace the native iOS screens one by one.</p>
+  </div>
+  <div class="figs">
+    <div class="fig"><b>~10M</b><span>installs on Google Play</span></div>
+    <div class="fig"><b>1</b><span>developer on the loyalty scope, Android and iOS: me</span></div>
+  </div>
+
+  <div class="wc" id="winning-challenges">
+    <div>
+      <div style="font-size:15px;color:rgba(255,255,255,.6)">The loyalty feature I led</div>
+      <h4 class="ttl">Winning challenges</h4>
+      <p class="lead">Brand challenges inside the loyalty programme. A customer activates a challenge, buys the brand's products, and each spending step adds money to their loyalty wallet before the deadline.</p>
+      <div class="figs">
+        <div class="fig"><b>+20%</b><span>activation after going native</span></div>
+        <div class="fig"><b>−50%</b><span>load time</span></div>
+        <div class="fig"><b>1M+</b><span>active users</span></div>
+      </div>
+      <ol class="wins">
+        <li><b>Replaced the WebView with Jetpack Compose.</b> The web version loaded slowly and was hard to evolve.</li>
+        <li><b>Built the challenge screens</b>: ongoing and to-discover tabs, wallet summary, a card per brand with deadline and progress, the challenge detail.</li>
+        <li><b>Tiered rewards as one picture.</b> The progress ring shows each spending step, its reward, and the days left.</li>
+      </ol>
+    </div>
+    <figure class="pair" style="margin:0">
+      <img src="screenshots/winning-challenges-list.jpg" alt="Winning challenges list: wallet balance and a card per brand with deadline and progress" width="540" height="1082">
+      <img src="screenshots/winning-challenges-detail.jpg" alt="Challenge detail: progress ring with three spending steps and rewards" width="540" height="1082">
+    </figure>
+  </div>
+
+  <div class="cols">
+    <div class="blk">
+      <h4>What I did</h4>
+      <ol class="wins">
+        <li><b>Trusted with a scope early, and alone on it.</b> With only a few years of experience, I was given Loyalty & Benefits and the customer account (login, profile, rewards). I am the only developer on that scope, on both Android and iOS: technical design, implementation, release and production monitoring.</li>
+        <li><b>Android → KMP migration.</b> Moving repositories, use cases, ViewModels and screens into <span class="mono">commonMain</span>, with Android as the reference. Shared modules reach iOS as an <span class="mono">xcframework</span> through Swift Package Manager.</li>
+        <li><b>Proving a migration changes nothing.</b> Equivalence tests capture behaviour before and after each migrated piece.</li>
+        <li><b>Shared backend.</b> Contributed to a Ktor backend for both apps, with server-driven UI from a CMS so business teams change screens without a release.</li>
+        <li><b>Modernising a live codebase.</b> RxJava → Coroutines/Flow, Gson → kotlinx.serialization, XML views → Compose.</li>
+        <li><b>AI-assisted engineering.</b> Claude Code agents and skills in the repo for migration steps, code review and dependency updates.</li>
+      </ol>
+    </div>
+    <div class="blk">
+      <h4>How code is shared</h4>
+      <div class="dg" role="img" aria-label="Diagram: the Android app and the iOS app both use shared Kotlin modules; iOS receives them as an xcframework">
+        <div class="row split">
+          <div class="nd"><span class="n">Android app</span><span class="d">Host, navigation, platform SDKs</span></div>
+          <div class="nd old"><span class="n">iOS app</span><span class="d">Swift host, native screens being replaced</span></div>
+        </div>
+        <div class="ar">both consume</div>
+        <div class="nd on"><span class="n">shared: app · domain · data · core</span><span class="d">commonMain: ViewModels, use cases, repositories, shared screens</span></div>
+        <div class="row split">
+          <div class="nd on"><span class="n">design system</span><span class="d">Shared UI components</span></div>
+          <div class="nd on"><span class="n">iOS xcframework</span><span class="d">Built in CI, pulled through SPM</span></div>
+        </div>
+        <div class="nd old"><span class="n">legacy app · domain · data</span><span class="d">Android-only layers, drained into shared modules</span></div>
+      </div>
+      <h4 style="margin-top:22px">Stack</h4>
+      <dl class="stk">
+        <div><dt>Shared</dt><dd>KMP, Compose Multiplatform, Koin, Ktor, Room, kotlinx.serialization, Coroutines/Flow</dd></div>
+        <div><dt>Android</dt><dd>Jetpack Compose, Navigation, DataStore, Retrofit/OkHttp, CameraX barcode scanning</dd></div>
+        <div><dt>iOS side</dt><dd>Swift, SwiftUI and UIKit host, Swift Package Manager</dd></div>
+        <div><dt>Monitoring</dt><dd>Firebase Crashlytics, Remote Config, GA4</dd></div>
+        <div><dt>Quality</dt><dd>JUnit, MockK, Turbine, Robolectric, Compose UI tests, Konsist, Detekt, ktlint, SonarQube, Kover, GitLab CI</dd></div>
+      </dl>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ PICKER ============ -->
+<section class="ch pick" id="picker"><div class="wrap">
+  <div class="chead">
+    <div>
+      <div class="role">Android Developer, apprentice · 2 years · 2022 – 2024</div>
+      <h3>Picker</h3>
+    </div>
+    <p class="tag">An internal Android app used every day by store staff to prepare drive orders on rugged Zebra handhelds: picking circuits, scanning, expiry checks, substitutions, hand-off at the drive.</p>
+  </div>
+  <div class="figs">
+    <div class="fig"><b>+40%</b><span>picking productivity with flash labels</span></div>
+    <div class="fig"><b>+30%</b><span>order completeness with substitutions</span></div>
+  </div>
+  <div class="cols">
+    <div class="blk">
+      <h4>What I did</h4>
+      <ol class="wins">
+        <li><b>Flash label.</b> Tap a product and its LED shelf label blinks, so new and seasonal staff find it at once.</li>
+        <li><b>Substitutions.</b> In-app suggestions when an item is out of stock.</li>
+        <li><b>Real-world workflows</b>: picking circuits, shelf addressing, expiry checks, delivery hand-off, and the store-specific setups each needed.</li>
+        <li><b>Gradual modernisation</b> of an MVVM codebase: new screens in Compose and Material 3 beside Activities and Fragments, Coroutines beside RxJava 2.</li>
+        <li><b>Works on a weak network.</b> Room plus WorkManager background sync, so poor in-store coverage never blocks a picker.</li>
+      </ol>
+    </div>
+    <div class="blk">
+      <h4>Flash label</h4>
+      <div class="flash" role="img" aria-label="Diagram: the handheld triggers the product's LED shelf label, which blinks">
+        <div class="dev"><i></i><u></u></div><div class="wire"></div>
+        <div class="shelf"><i></i><i></i><i></i><i></i><i class="blink"></i><i></i></div>
+      </div>
+      <p class="cap">Screens of this internal tool are not public.</p>
+      <h4 style="margin-top:18px">App structure</h4>
+      <div class="dg" role="img" aria-label="Diagram: Activities, Fragments and Compose screens over ViewModels, over Retrofit and Room">
+        <div class="row split">
+          <div class="nd old"><span class="n">Activities · Fragments</span><span class="d">XML views</span></div>
+          <div class="nd on"><span class="n">Compose · Material 3</span><span class="d">New screens</span></div>
+        </div>
+        <div class="ar">↓</div>
+        <div class="nd"><span class="n">ViewModels</span><span class="d">LiveData, RxJava 2, Coroutines</span></div>
+        <div class="ar">↓</div>
+        <div class="row split">
+          <div class="nd"><span class="n">Retrofit · OkHttp</span><span class="d">Store APIs</span></div>
+          <div class="nd"><span class="n">Room · WorkManager</span><span class="d">Local cache, background sync</span></div>
+        </div>
+      </div>
+      <h4 style="margin-top:18px">Stack</h4>
+      <dl class="stk">
+        <div><dt>Android</dt><dd>Kotlin, MVVM, Compose, Material 3, RxJava 2, Coroutines, LiveData</dd></div>
+        <div><dt>Data</dt><dd>Retrofit, OkHttp, Gson, Room, WorkManager, encrypted storage</dd></div>
+        <div><dt>Device</dt><dd>Zebra handhelds, barcode scanning, LED shelf labels</dd></div>
+        <div><dt>Quality</dt><dd>JUnit, Mockito, Robolectric, Espresso, Detekt, SonarQube, Jacoco</dd></div>
+      </dl>
+    </div>
+  </div>
+</div></section>
+
+<div class="wrap">
+<div class="opener">
+  <div class="k">Part two · as an owner</div>
+  <h2>Darija, the product I own end to end</h2>
+  <p>No team, no product manager. I decide what to build, build it, ship it and grow it, as a registered business.</p>
+</div>
+</div>
+
+<!-- ============ DARIJA ============ -->
+<section class="ch dar" id="darija">
+  <div class="letter" aria-hidden="true">د</div>
+  <svg class="zellige" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id="z" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M30 0l9 21 21 9-21 9-9 21-9-21-21-9 21-9z" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="30" cy="30" r="5" fill="#fff"/></pattern></defs><rect width="100%" height="100%" fill="url(#z)"/></svg>
+  <div class="wrap">
+  <div class="chead">
+    <div>
+      <div class="role">Founder & sole developer · 2023 – present</div>
+      <h3>Darija</h3>
+    </div>
+    <p class="tag">Learn Moroccan Arabic, the dialect people actually speak: lessons, flashcards, exercises, the alphabet, spoken dialogues with audio. Version 1 was Flutter; I rebuilt it in Kotlin Multiplatform with one Compose UI for Android and iOS.</p>
+  </div>
+  <div class="figs">
+    <div class="fig"><b>30k+</b><span>signups</span></div>
+    <div class="fig"><b>17</b><span>feature screens, one shared UI</span></div>
+    <div class="fig"><b>1.3.11</b><span>version live on Android and iOS</span></div>
+  </div>
+  <div class="dsp">
+    <div class="blk">
+      <h4>How it teaches</h4>
+      <ol class="wins">
+        <li><b>Everyday words by theme</b>: basics, food, home, body, nature.</li>
+        <li><b>Every word three ways</b>: Latin script, Arabic script and a picture, with audio by a native voice.</li>
+        <li><b>Spaced repetition.</b> Words you know come back less often, hard ones more often.</li>
+        <li><b>Freemium.</b> A free core with a daily goal, Premium by subscription for every category.</li>
+      </ol>
+      <div class="links" style="margin-top:8px">
+        <a class="big" href="https://play.google.com/store/apps/details?id=fr.abde.darija">Google Play</a>
+        <a class="big" href="https://apps.apple.com/fr/app/darija-arabe-marocain/id6450682101">App Store</a>
+        <a class="big" href="https://darijaapp.com/">darijaapp.com</a>
+      </div>
+    </div>
+    <figure class="pair dpair" style="margin:0">
+      <img src="screenshots/darija-category.webp" alt="Darija theme screen: a grid of picture cards for pets, each with its Darija word" width="540" height="1205">
+      <img src="screenshots/darija-flashcard.webp" alt="Darija flashcard: a photo of a dog with the word chien, and Learn or I know buttons" width="540" height="1205">
+    </figure>
+  </div>
+  <div class="cols">
+    <div class="blk">
+      <h4>What I built</h4>
+      <ol class="wins">
+        <li><b>Flutter → KMP rewrite.</b> Domain, data and UI live in shared modules. The iOS app is a thin SwiftUI host around a Compose view controller.</li>
+        <li><b>Works offline.</b> Content syncs from Firestore into Room, so lessons and progress work without a network.</li>
+        <li><b>The full product</b>: onboarding, lessons, flashcards, exercises, dialogues, alphabet, vocabulary, practice, progress and XP, profile, premium.</li>
+        <li><b>Revenue and insight.</b> Subscriptions with RevenueCat, analytics with PostHog, crash reporting with Crashlytics.</li>
+        <li><b>My own design system.</b> Theme tokens and components in Compose, documented in the repo.</li>
+        <li><b>Content tooling.</b> Node.js scripts seed and migrate content, process card images, and generate dialogue audio with ElevenLabs.</li>
+        <li><b>One-command releases.</b> A script builds both apps; Fastlane uploads to the Play internal track and TestFlight.</li>
+      </ol>
+    </div>
+    <div class="blk">
+      <h4>Module layout</h4>
+      <div class="dg" role="img" aria-label="Diagram: Android and iOS hosts on top of composeApp, which depends on shared ui, domain and data modules">
+        <div class="row split">
+          <div class="nd"><span class="n">androidMain</span><span class="d">MainActivity, WorkManager notifications, Credential Manager sign-in</span></div>
+          <div class="nd"><span class="n">iosMain + iosApp</span><span class="d">MainViewController, SwiftUI host</span></div>
+        </div>
+        <div class="ar">↑</div>
+        <div class="nd on"><span class="n">composeApp / commonMain</span><span class="d">App entry, Koin graph</span></div>
+        <div class="ar">↑</div>
+        <div class="row three">
+          <div class="nd on"><span class="n">shared:ui</span><span class="d">Screens, navigation, theme, audio</span></div>
+          <div class="nd on"><span class="n">shared:domain</span><span class="d">Models, use cases</span></div>
+          <div class="nd on"><span class="n">shared:data</span><span class="d">Room, Firestore, DataStore</span></div>
+        </div>
+        <p class="cap">Everything in white compiles once for both platforms.</p>
+      </div>
+      <h4 style="margin-top:22px">Stack</h4>
+      <dl class="stk">
+        <div><dt>Shared</dt><dd>Kotlin 2.3, KMP, Compose Multiplatform 1.10, ViewModel, Koin, Ktor, Room KMP, DataStore, Coil 3</dd></div>
+        <div><dt>Backend</dt><dd>Firebase Auth, Firestore, Storage, Crashlytics via GitLive KMP SDK, security rules</dd></div>
+        <div><dt>Product</dt><dd>RevenueCat, PostHog, Google Sign-In, Sign in with Apple, WorkManager</dd></div>
+        <div><dt>Tooling</dt><dd>Node.js, firebase-admin, sharp, ElevenLabs TTS, Fastlane, Docker</dd></div>
+        <div><dt>Version 1</dt><dd>Flutter/Dart, go_router, Provider, Firebase, Cloud Functions with OpenAI and Gemini, AdMob</dd></div>
+      </dl>
+    </div>
+  </div>
+</div></section>
+
+<section class="skills" id="skills"><div class="wrap">
+  <h2>Where each skill was used</h2>
+  <div class="mx">
+    <table>
+      <thead><tr><th scope="col">Skill</th><th scope="col" class="c" style="color:#ff4a3d">Intermarché</th><th scope="col" class="c" style="color:var(--pick)">Picker</th><th scope="col" class="c" style="color:#7d8bff">Darija</th></tr></thead>
+      <tbody id="matrix"></tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="contact" id="contact"><div class="wrap">
+  <div class="k">Looking for an Android or Kotlin Multiplatform role around Utrecht</div>
+  <a class="mail" href="mailto:abdessamad.bourhaleb@gmail.com">abdessamad.bourhaleb@gmail.com</a>
+  <div class="links"><a class="big" href="https://linkedin.com/in/abdessamad-bourhaleb">LinkedIn</a><a class="big" href="mailto:abdessamad.bourhaleb@gmail.com">Email me</a></div>
+  <p class="fine">© 2026 Abdessamad Bourhaleb</p>
+</div></section>
+
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const clock = document.getElementById('clock'), date = document.getElementById('date');
+  const tick = () => { const d = new Date();
+    clock.textContent = d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+    date.textContent = d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'}); };
+  tick(); setInterval(tick, 30000);
+
+  const apps = {
+    itm: {name:'Intermarché', bg:'var(--itm)', fg:'#fff', role:'Android Developer · employee', target:'#intermarche',
+      stats:[['~10M','installs on Google Play'],['−50%','loyalty load time'],['+20%','loyalty activation'],['1','dev on loyalty, Android + iOS']],
+      img:'screenshots/winning-challenges-list.jpg', alt:'Winning challenges screen'},
+    pick: {name:'Picker', bg:'var(--pick)', fg:'#111', role:'Android Developer, apprentice · employee', target:'#picker',
+      stats:[['+40%','picking productivity'],['+30%','order completeness'],['Zebra','rugged handhelds'],['Offline','tolerant sync']],
+      text:'Prepares drive orders in store. Tap a product and its shelf label blinks.'},
+    dar: {name:'Darija', bg:'var(--dar)', fg:'#fff', role:'Founder & sole developer · owner', target:'#darija',
+      stats:[['30k+','signups'],['17','shared screens'],['KMP','Android + iOS'],['1.3.11','live']],
+      img:'screenshots/darija-flashcard.webp', alt:'Darija flashcard screen'}
+  };
+  const home = document.getElementById('home'), view = document.getElementById('appview');
+  const closeApp = () => { view.hidden = true; home.hidden = false; };
+  const openApp = k => {
+    const a = apps[k];
+    view.style.background = a.bg; view.style.color = a.fg;
+    view.innerHTML = `<div class="in"><button class="back" type="button">‹ Home</button>
+      <h4>${esc(a.name)}</h4><p class="role">${esc(a.role)}</p>
+      <div class="st">${a.stats.map(s => `<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>
+      ${a.img ? `<img src="${esc(a.img)}" alt="${esc(a.alt)}">` : ''}
+      ${a.text ? `<p style="font-size:14px;opacity:.9;margin-bottom:10px">${esc(a.text)}</p>` : ''}
+      <a href="${a.target}">Read the full story</a></div>`;
+    home.hidden = true; view.hidden = false; view.scrollTop = 0;
+    const back = view.querySelector('.back'); back.addEventListener('click', closeApp); back.focus();
+  };
+  document.querySelectorAll('.app[data-app]').forEach(b => b.addEventListener('click', () => openApp(b.dataset.app)));
+  document.querySelectorAll('.app[data-go]').forEach(b => b.addEventListener('click', () => document.querySelector(b.dataset.go).scrollIntoView()));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !view.hidden) closeApp(); });
+
+  // skills matrix: [skill, Intermarché, Picker, Darija]
+  const rows = [
+    ['Kotlin Multiplatform',1,0,1],['Compose Multiplatform',1,0,1],['Jetpack Compose',1,1,1],
+    ['Coroutines & Flow',1,1,1],['RxJava → Coroutines migration',1,1,0],['Koin',1,0,1],
+    ['Ktor / Retrofit',1,1,1],['Room',1,1,1],['Swift / SwiftUI integration',1,0,1],
+    ['Firebase',1,1,1],['In-app subscriptions',0,0,1],['Static analysis & coverage',1,1,0],
+    ['CI/CD & store releases',1,1,1]
+  ];
+  const col = ['#ff4a3d','var(--pick)','#7d8bff'];
+  document.getElementById('matrix').innerHTML = rows.map(r =>
+    `<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map((v,i) => v ? `<td class="c"><i style="background:${col[i]}" aria-label="yes"></i></td>` : '<td class="c no"><i aria-label="no"></i></td>').join('')}</tr>`).join('');
+
+}
+</script>
+</body>
+</html>
