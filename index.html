@@ -171,6 +171,15 @@ dl.stk dd{margin:0;color:var(--soft);font-size:15.5px}
 
 .solo{margin-top:30px;font-size:clamp(18px,1.7vw,22px);font-weight:700;max-width:52ch}
 
+.story{margin-top:34px;border-top:1px solid var(--rule);padding-top:30px}
+.story h3{font-size:clamp(24px,2.6vw,34px);letter-spacing:-.02em;font-variation-settings:"wdth" 100;line-height:1.1;max-width:30ch}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:26px}
+.sgrid h4{font-size:18px;font-variation-settings:"wdth" 125;margin-bottom:10px}
+.sgrid p{color:#d4d1c9;font-size:16px}
+.story .src{margin-top:24px;color:var(--mu);font-size:15px}
+.story .src a{color:var(--fg);font-weight:700;text-underline-offset:4px}
+@media(max-width:800px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+
 /* skills */
 .skills{padding-block:clamp(70px,10vw,130px)}
 .skills h2{font-size:clamp(40px,6vw,84px);letter-spacing:-.03em;font-variation-settings:"wdth" 70}
@@ -241,7 +250,7 @@ td.c.no i{width:14px;height:2px;border-radius:0;background:var(--rule)}
 <section class="about" id="about">
   <h2>From apprentice on a store scanner app to owning a scope used by millions.</h2>
   <div>
-    <p style="margin-top:0">Two years as an apprentice on Picker, the app store staff use to prepare online orders. Then two and a half years on the Intermarché app, where I was trusted early with a scope of my own: loyalty and the customer account, on Android and iOS, as the only developer on it.</p>
+    <p style="margin-top:0">Two years as an apprentice on Picker, the app store staff use to prepare online orders. Then two and a half years on the Intermarché app, where I was trusted early with a scope of my own: loyalty and in-app games, on Android and iOS, as the only developer on it.</p>
   </div>
 </section>
 
@@ -297,9 +306,8 @@ td.c.no i{width:14px;height:2px;border-radius:0;background:var(--rule)}
     <div class="blk">
       <h4>What I did</h4>
       <ol class="wins">
-        <li><b>Trusted with a scope early, and alone on it.</b> With only a few years of experience, I was given Loyalty & Benefits and the customer account (login, profile, rewards). I am the only developer on that scope, on both Android and iOS: technical design, implementation, release and production monitoring.</li>
+        <li><b>Trusted with a scope early, and alone on it.</b> With only a few years of experience, I was given Loyalty & Benefits and the in-app games. I am the only developer on that scope, on both Android and iOS: technical design, implementation and maintenance.</li>
         <li><b>Android → KMP migration.</b> Moving repositories, use cases, ViewModels and screens into <span class="mono">commonMain</span>, with Android as the reference. Shared modules reach iOS as an <span class="mono">xcframework</span> through Swift Package Manager.</li>
-        <li><b>Proving a migration changes nothing.</b> Equivalence tests capture behaviour before and after each migrated piece.</li>
         <li><b>Shared backend.</b> Contributed to a Ktor backend for both apps, with server-driven UI from a CMS so business teams change screens without a release.</li>
         <li><b>Modernising a live codebase.</b> RxJava → Coroutines/Flow, Gson → kotlinx.serialization, XML views → Compose.</li>
         <li><b>AI-assisted engineering.</b> Claude Code agents and skills in the repo for migration steps, code review and dependency updates.</li>
@@ -390,7 +398,15 @@ td.c.no i{width:14px;height:2px;border-radius:0;background:var(--rule)}
 <div class="wrap">
 <div class="opener">
   <h2>Darija, the product I own end to end</h2>
-  <p><a class="big" href="https://medium.com/@abdessamad.bourhaleb_15/comment-ma-1%C3%A8re-app-a-r%C3%A9uni-5000-utilisateurs-en-2-mois-partie-i-8df78b466c7d">How my first app reached 5,000 users in 2 months</a> <span class="rtw">Medium article, in French</span></p>
+  <div class="story">
+    <h3>How the first version reached 5,000 users in two months, with no team and no ads</h3>
+    <div class="sgrid">
+      <div><h4>The spark</h4><p>The 2022 World Cup. Morocco fielded the most players born abroad, and not all of them spoke Darija. That is the diaspora, and I am one of them.</p></div>
+      <div><h4>Research before code</h4><p>Open interviews with people of different origins, careful never to pitch a solution. Then a survey with about a hundred answers and a persona. The same pattern kept coming back: fluent in other languages, weak in the family one, no good resources online, parents short on time to teach.</p></div>
+      <div><h4>A blue ocean</h4><p>Duolingo, Babbel and Busuu ignore spoken dialects. Existing Darija apps proved there was demand. The plan: keep what works in big language apps, avoid their mistakes, serve a market nobody serves well.</p></div>
+    </div>
+    <p class="src">Summary of my Medium article. <a href="https://medium.com/@abdessamad.bourhaleb_15/comment-ma-1%C3%A8re-app-a-r%C3%A9uni-5000-utilisateurs-en-2-mois-partie-i-8df78b466c7d">Read the full story</a> (in French).</p>
+  </div>
 </div>
 </div>
 
